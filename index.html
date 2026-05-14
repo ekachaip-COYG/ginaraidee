@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Restaurant Randomizer - กินอะไรดี</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Tahoma', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .main-container {
+            width: 100%;
+            max-width: 600px;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            animation: slideDown 0.6s ease-out;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.95;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            padding: 30px;
+            animation: slideUp 0.6s ease-out;
+        }
+
+        .input-section {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        #shopInput {
+            flex: 1;
+            padding: 14px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        #shopInput:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn-add {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 14px 24px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+
+        .btn-add:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-add:active {
+            transform: translateY(0);
+        }
+
+        .shop-count {
+            text-align: center;
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+
+        .shops-container {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 25px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        #shopList {
+            list-style: none;
+        }
+
+        .shop-item {
+            background: white;
+            padding: 14px 16px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 4px solid #667eea;
+            transition: all 0.3s ease;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .shop-item:hover {
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            transform: translateX(5px);
+        }
+
+        .shop-item.eliminated {
+            opacity: 0.5;
+            text-decoration: line-through;
+            background: #f0f0f0;
+            border-left-color: #ccc;
+        }
+
+        .shop-name {
+            font-weight: 500;
+            color: #333;
+            flex: 1;
+        }
+
+        .btn-del {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+            margin-left: 10px;
+        }
+
+        .btn-del:hover {
+            background: #ff5252;
+            transform: scale(1.05);
+        }
+
+        .buttons-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .btn-random {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            grid-column: 1 / -1;
+        }
+
+        .btn-random:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(245, 87, 108, 0.4);
+        }
+
+        .btn-random:active:not(:disabled) {
+            transform: translateY(-1px);
+        }
+
+        .btn-random:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-reset {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border: none;
+            padding: 14px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-reset:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(79, 172, 254, 0.4);
+        }
+
+        .btn-reset:active {
+            transform: translateY(0);
+        }
+
+        .btn-clear {
+            background: #e0e0e0;
+            color: #666;
+            border: none;
+            padding: 14px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-clear:hover {
+            background: #d0d0d0;
+            transform: translateY(-2px);
+        }
+
+        #result {
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .result-text {
+            font-size: 1.1rem;
+            color: #666;
+            text-align: center;
+            padding: 20px;
+            background: #f0f0f0;
+            border-radius: 10px;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .eliminated-text {
+            color: #ff6b6b;
+            font-weight: 600;
+        }
+
+        .winner {
+            color: white;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            font-size: 1.5rem !important;
+            padding: 30px !important;
+            border-radius: 15px !important;
+            font-weight: 700;
+            box-shadow: 0 10px 30px rgba(245, 87, 108, 0.3);
+            animation: popIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #999;
+            padding: 40px 20px;
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+
+        .scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .scrollbar::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        .scrollbar::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 10px;
+        }
+
+        .scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #764ba2;
+        }
+
+        .shops-container {
+            scrollbar-color: #667eea #f1f1f1;
+            scrollbar-width: thin;
+        }
+
+        /* Animations */
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes popIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .container {
+                padding: 20px;
+                border-radius: 15px;
+            }
+
+            .buttons-section {
+                grid-template-columns: 1fr;
+            }
+
+            .btn-random {
+                grid-column: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="main-container">
+    <div class="header">
+        <h1>🍴 กินอะไรดี?</h1>
+        <p>เลือกร้านอาหารแบบสุ่ม</p>
+    </div>
+
+    <div class="container">
+        <div class="input-section">
+            <input 
+                type="text" 
+                id="shopInput" 
+                placeholder="ชื่อร้านอาหาร..."
+                autocomplete="off"
+            >
+            <button class="btn-add" onclick="addShop()">
+                <i class="fas fa-plus"></i> เพิ่ม
+            </button>
+        </div>
+
+        <div class="shop-count" id="shopCount"></div>
+
+        <div class="shops-container scrollbar" id="shopsContainer">
+            <ul id="shopList"></ul>
+            <div class="empty-state" id="emptyState" style="display: none;">
+                <i class="fas fa-utensils"></i>
+                <p>ยังไม่มีร้านอาหาร เพิ่มเข้ามาสักร้านก่อนนะ!</p>
+            </div>
+        </div>
+
+        <div id="result"></div>
+
+        <div class="buttons-section">
+            <button class="btn-random" id="eliminateBtn" onclick="eliminateOne()">
+                <i class="fas fa-dice"></i> สุ่มคัดออก
+            </button>
+            <button class="btn-reset" onclick="resetList()">
+                <i class="fas fa-redo"></i> รีเซ็ต
+            </button>
+            <button class="btn-clear" onclick="clearAll()">
+                <i class="fas fa-trash"></i> ล้างทั้งหมด
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let shops = [
+        "Big C (Food Court)", 
+        "The Street (ข้าวมันไก่)", 
+        "The Street (ถูกและดี)", 
+        "The Street (เสือร้องไห้)", 
+        "ราเมง ปั๊มจีน", 
+        "ส้มตำ เลยปั๊มจีน"
+    ];
+    let activeShops = [...shops];
+
+    function renderList() {
+        const listEl = document.getElementById('shopList');
+        const emptyState = document.getElementById('emptyState');
+        const eliminateBtn = document.getElementById('eliminateBtn');
+        
+        listEl.innerHTML = '';
+        
+        if (shops.length === 0) {
+            emptyState.style.display = 'block';
+            eliminateBtn.disabled = true;
+        } else {
+            emptyState.style.display = 'none';
+            eliminateBtn.disabled = activeShops.length <= 1 && activeShops.length > 0 ? false : activeShops.length === 0;
+        }
+
+        updateShopCount();
+
+        shops.forEach((shop, index) => {
+            const li = document.createElement('li');
+            li.className = 'shop-item';
+            if (!activeShops.includes(shop)) {
+                li.classList.add('eliminated');
+            }
+            
+            li.innerHTML = `
+                <span class="shop-name">${shop}</span>
+                <button class="btn-del" onclick="removeShop(${index})">
+                    <i class="fas fa-times"></i> ลบ
+                </button>
+            `;
+            listEl.appendChild(li);
+        });
+    }
+
+    function updateShopCount() {
+        const active = activeShops.length;
+        const total = shops.length;
+        const countEl = document.getElementById('shopCount');
+        
+        if (total > 0) {
+            countEl.innerHTML = `<i class="fas fa-check-circle"></i> ${active} / ${total} ร้าน`;
+        } else {
+            countEl.innerHTML = '';
+        }
+    }
+
+    function addShop() {
+        const input = document.getElementById('shopInput');
+        const value = input.value.trim();
+        
+        if (value) {
+            shops.push(value);
+            activeShops.push(value);
+            input.value = '';
+            renderList();
+            input.focus();
+        }
+    }
+
+    function removeShop(index) {
+        const shopName = shops[index];
+        shops.splice(index, 1);
+        activeShops = activeShops.filter(s => s !== shopName);
+        document.getElementById('result').innerHTML = '';
+        renderList();
+    }
+
+    function eliminateOne() {
+        const resultDiv = document.getElementById('result');
+        
+        if (activeShops.length === 0) {
+            resultDiv.innerHTML = '<div class="result-text">ไม่มีร้านให้สุ่ม</div>';
+            return;
+        }
+        
+        if (activeShops.length > 1) {
+            const randomIndex = Math.floor(Math.random() * activeShops.length);
+            const removed = activeShops.splice(randomIndex, 1);
+            resultDiv.innerHTML = `<div class="result-text eliminated-text"><i class="fas fa-times-circle"></i> คัดออก: ${removed[0]}</div>`;
+            renderList();
+        } 
+        
+        if (activeShops.length === 1) {
+            resultDiv.innerHTML = `<div class="winner"><i class="fas fa-crown"></i> ผู้ชนะ: ${activeShops[0]}</div>`;
+        }
+    }
+
+    function resetList() {
+        activeShops = [...shops];
+        document.getElementById('result').innerHTML = '';
+        renderList();
+    }
+
+    function clearAll() {
+        if (shops.length > 0 && confirm('คุณแน่ใจหรือ? จะลบร้านอาหารทั้งหมด')) {
+            shops = [];
+            activeShops = [];
+            document.getElementById('result').innerHTML = '';
+            renderList();
+        }
+    }
+
+    // Allow Enter key to add shop
+    document.getElementById('shopInput').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            addShop();
+        }
+    });
+
+    // Initial render
+    renderList();
+</script>
+
+</body>
+</html>
