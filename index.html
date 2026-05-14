@@ -265,22 +265,45 @@
         }
 
         #result {
-            min-height: 80px;
+            min-height: 100px;
             display: flex;
             align-items: center;
             justify-content: center;
             margin-bottom: 20px;
         }
 
-        .winner {
-            color: white;
-            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-            font-size: 1.5rem !important;
-            padding: 30px !important;
-            border-radius: 15px !important;
+        .winner-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            width: 100%;
+        }
+
+        .winner-text {
+            font-size: 0.9rem;
+            color: #999;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+
+        .winner-name {
+            font-size: 2rem;
             font-weight: 700;
-            box-shadow: 0 10px 30px rgba(245, 87, 108, 0.3);
+            padding: 20px 30px;
+            border-radius: 15px;
+            text-align: center;
+            color: white;
             animation: popIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            min-width: 250px;
+            white-space: normal;
+            word-wrap: break-word;
+        }
+
+        .winner-icon {
+            font-size: 2.5rem;
+            animation: bounce 0.6s ease-in-out;
         }
 
         .empty-state {
@@ -366,6 +389,15 @@
             }
         }
 
+        @keyframes bounce {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
         /* Responsive Design */
         @media (max-width: 600px) {
             .header h1 {
@@ -388,6 +420,11 @@
             .wheel-container {
                 width: 250px;
                 height: 250px;
+            }
+
+            .winner-name {
+                font-size: 1.5rem;
+                min-width: 200px;
             }
         }
     </style>
@@ -502,6 +539,20 @@
         canvas.style.transform = `rotate(${currentRotation}deg)`;
     }
 
+    function getWinnerIndex() {
+        // The pointer is at the top (0 degrees)
+        // Normalize rotation to 0-360
+        const normalizedRotation = currentRotation % 360;
+        const sliceAngle = 360 / shops.length;
+        
+        // Calculate which slice the pointer is pointing at
+        // Add half slice angle to account for center of slice
+        const adjustedRotation = (360 - normalizedRotation + sliceAngle / 2) % 360;
+        const winnerIndex = Math.floor(adjustedRotation / sliceAngle) % shops.length;
+        
+        return winnerIndex;
+    }
+
     function renderList() {
         const listEl = document.getElementById('shopList');
         const emptyState = document.getElementById('emptyState');
@@ -581,8 +632,6 @@
         const spins = 5 + Math.random() * 3; // 5-8 full rotations
         const extraRotation = Math.random() * 360; // Random position for final stop
         const totalRotation = spins * 360 + extraRotation;
-        
-        const winningIndex = Math.floor((extraRotation / (360 / shops.length))) % shops.length;
 
         let startTime = null;
 
@@ -604,9 +653,19 @@
                 isSpinning = false;
                 spinBtn.disabled = false;
                 
-                // Show result
-                const winningShop = shops[winningIndex];
-                resultDiv.innerHTML = `<div class="winner"><i class="fas fa-crown"></i> เลือก: ${winningShop}</div>`;
+                // Show result based on actual wheel position
+                const winnerIndex = getWinnerIndex();
+                const winningShop = shops[winnerIndex];
+                const winningColor = colors[winnerIndex % colors.length];
+                
+                resultDiv.innerHTML = `
+                    <div class="winner-box">
+                        <div class="winner-text">🎉 เลือกได้ 🎉</div>
+                        <div class="winner-name" style="background-color: ${winningColor};">
+                            ${winningShop}
+                        </div>
+                    </div>
+                `;
             }
         }
 
