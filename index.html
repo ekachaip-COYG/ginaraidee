@@ -172,7 +172,7 @@
             margin: 20px 0;
         }
 
-        .wheel {
+        #wheelCanvas {
             width: 100%;
             height: 100%;
             border-radius: 50%;
@@ -272,16 +272,6 @@
             margin-bottom: 20px;
         }
 
-        .result-text {
-            font-size: 1.1rem;
-            color: #666;
-            text-align: center;
-            padding: 20px;
-            background: #f0f0f0;
-            border-radius: 10px;
-            animation: fadeIn 0.5s ease-out;
-        }
-
         .winner {
             color: white;
             background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
@@ -359,15 +349,6 @@
             to {
                 opacity: 1;
                 transform: translateX(0);
-            }
-        }
-
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-            }
-            to {
-                opacity: 1;
             }
         }
 
@@ -474,12 +455,14 @@
         "ราเมง ปั๊มจีน", 
         "ส้มตำ เลยปั๊มจีน"
     ];
-    let isSpinning = false;
 
     const colors = [
         '#FF6B6B', '#4ECDC4', '#45B7D1', '#FFA07A', '#98D8C8', '#F7DC6F',
         '#BB8FCE', '#85C1E2', '#F8B88B', '#AED6F1', '#F5A9A9', '#A9CCE3'
     ];
+
+    let isSpinning = false;
+    let currentRotation = 0;
 
     function drawWheel() {
         const canvas = document.getElementById('wheelCanvas');
@@ -514,6 +497,9 @@
             ctx.fillText(shop, radius - 30, 5);
             ctx.restore();
         });
+
+        // Apply current rotation
+        canvas.style.transform = `rotate(${currentRotation}deg)`;
     }
 
     function renderList() {
@@ -592,14 +578,13 @@
         resultDiv.innerHTML = '';
 
         const spinDuration = 4000; // 4 seconds
-        const totalRotation = Math.random() * 360 + 1800; // At least 5 full rotations
-        const winningIndex = Math.floor(Math.random() * shops.length);
-        const sliceAngle = 360 / shops.length;
-        const pointerAngle = 0; // Pointer at top
-        const winningAngle = (winningIndex * sliceAngle + sliceAngle / 2) % 360;
+        const spins = 5 + Math.random() * 3; // 5-8 full rotations
+        const extraRotation = Math.random() * 360; // Random position for final stop
+        const totalRotation = spins * 360 + extraRotation;
+        
+        const winningIndex = Math.floor((extraRotation / (360 / shops.length))) % shops.length;
 
         let startTime = null;
-        let currentRotation = 0;
 
         function animate(currentTime) {
             if (!startTime) startTime = currentTime;
@@ -615,11 +600,13 @@
             if (progress < 1) {
                 requestAnimationFrame(animate);
             } else {
+                // Animation complete
+                isSpinning = false;
+                spinBtn.disabled = false;
+                
                 // Show result
                 const winningShop = shops[winningIndex];
                 resultDiv.innerHTML = `<div class="winner"><i class="fas fa-crown"></i> เลือก: ${winningShop}</div>`;
-                isSpinning = false;
-                spinBtn.disabled = false;
             }
         }
 
@@ -628,6 +615,7 @@
 
     function resetWheel() {
         if (!isSpinning) {
+            currentRotation = 0;
             const canvas = document.getElementById('wheelCanvas');
             canvas.style.transform = 'rotate(0deg)';
             document.getElementById('result').innerHTML = '';
@@ -637,6 +625,7 @@
     function clearAll() {
         if (shops.length > 0 && confirm('คุณแน่ใจหรือ? จะลบร้านอาหารทั้งหมด')) {
             shops = [];
+            currentRotation = 0;
             document.getElementById('result').innerHTML = '';
             renderList();
         }
