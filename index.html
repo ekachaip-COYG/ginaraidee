@@ -486,6 +486,23 @@
     let isSpinning = false;
     let currentRotation = 0;
 
+    function calculateFontSize(shopsCount, shopText) {
+        // ปรับขนาดฟอนต์ตามจำนวนร้านและความยาวข้อความ
+        let baseFontSize = 14;
+        
+        // ลดขนาดตามจำนวนร้าน
+        if (shopsCount > 20) baseFontSize = 8;
+        else if (shopsCount > 16) baseFontSize = 9;
+        else if (shopsCount > 12) baseFontSize = 10;
+        else if (shopsCount > 8) baseFontSize = 12;
+        
+        // ลดขนาดเพิ่มเติมตามความยาวข้อความ
+        if (shopText.length > 20) baseFontSize = Math.max(8, baseFontSize - 2);
+        else if (shopText.length > 15) baseFontSize = Math.max(8, baseFontSize - 1);
+        
+        return baseFontSize;
+    }
+
     function drawWheel() {
         const canvas = document.getElementById('wheelCanvas');
         const ctx = canvas.getContext('2d');
@@ -498,7 +515,7 @@
             const startAngle = index * sliceAngle;
             const endAngle = startAngle + sliceAngle;
 
-            // Draw slice
+            // วาดส่วนของวงล้อ
             ctx.beginPath();
             ctx.moveTo(radius, radius);
             ctx.arc(radius, radius, radius, startAngle, endAngle);
@@ -509,14 +526,20 @@
             ctx.lineWidth = 2;
             ctx.stroke();
 
-            // Draw text
+            // วาดข้อความ
             ctx.save();
             ctx.translate(radius, radius);
             ctx.rotate(startAngle + sliceAngle / 2);
-            ctx.textAlign = 'right';
+            
+            // จัดแนวและขนาดฟอนต์
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
             ctx.fillStyle = 'white';
-            ctx.font = shops.length > 10 ? 'bold 10px Arial' : 'bold 14px Arial';
-            ctx.fillText(shop, radius - 20, 5); 
+            const fontSize = calculateFontSize(shops.length, shop);
+            ctx.font = `bold ${fontSize}px Arial`;
+            
+            // วาดข้อความที่ตำแหน่งที่อ่านได้ดีขึ้น
+            ctx.fillText(shop, radius - 40, 0); 
             ctx.restore();
         });
     }
