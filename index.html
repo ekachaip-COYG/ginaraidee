@@ -564,7 +564,7 @@
             ctx.rotate(startAngle + sliceAngle / 2);
             
             // จัดแนวและขนาดฟอนต์
-            ctx.textAlign = 'center';
+            ctx.textAlign = 'left';
             ctx.textBaseline = 'middle';
             ctx.fillStyle = 'white';
             const fontSize = calculateFontSize(shops.length, shop);
@@ -578,7 +578,7 @@
             // วาดข้อความแต่ละบันทัก
             lines.forEach((line, lineIndex) => {
                 const yOffset = -totalHeight + (lineIndex * lineHeight);
-                ctx.fillText(line, radius - 40, yOffset);
+                ctx.fillText(line, -80, yOffset);
             });
             
             ctx.restore();
