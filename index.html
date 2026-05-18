@@ -503,6 +503,38 @@
         return baseFontSize;
     }
 
+    function wrapText(text, maxCharsPerLine = 15) {
+        // แบ่งข้อความเป็น 2 บันทัก ด้วยจำนวนตัวอักษรไม่เกิน 15 ตัวต่อบันทัก
+        if (text.length <= maxCharsPerLine) {
+            return [text];
+        }
+
+        let lines = [];
+        let currentLine = '';
+        let words = text.split(' ');
+
+        for (let word of words) {
+            if ((currentLine + word).length <= maxCharsPerLine) {
+                if (currentLine) {
+                    currentLine += ' ' + word;
+                } else {
+                    currentLine = word;
+                }
+            } else {
+                if (currentLine) {
+                    lines.push(currentLine);
+                }
+                currentLine = word;
+            }
+        }
+        if (currentLine) {
+            lines.push(currentLine);
+        }
+
+        // จำกัดแค่ 2 บันทัก
+        return lines.slice(0, 2);
+    }
+
     function drawWheel() {
         const canvas = document.getElementById('wheelCanvas');
         const ctx = canvas.getContext('2d');
@@ -538,8 +570,17 @@
             const fontSize = calculateFontSize(shops.length, shop);
             ctx.font = `bold ${fontSize}px Arial`;
             
-            // วาดข้อความที่ตำแหน่งที่อ่านได้ดีขึ้น
-            ctx.fillText(shop, radius - 40, 0); 
+            // แบ่งข้อความเป็น 2 บันทัก
+            const lines = wrapText(shop, 15);
+            const lineHeight = fontSize + 3;
+            const totalHeight = (lines.length - 1) * lineHeight / 2;
+
+            // วาดข้อความแต่ละบันทัก
+            lines.forEach((line, lineIndex) => {
+                const yOffset = -totalHeight + (lineIndex * lineHeight);
+                ctx.fillText(line, radius - 40, yOffset);
+            });
+            
             ctx.restore();
         });
     }
